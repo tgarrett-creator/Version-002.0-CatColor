@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Beta Game: The Guesser</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; text-align: center; padding: 50px; }
+        .card { background: #222; border: 2px solid #333; padding: 20px; border-radius: 10px; display: inline-block; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        button { padding: 15px; cursor: pointer; border-radius: 5px; border: none; font-weight: bold; background: #444; color: white; }
+        button:hover { background: #666; }
+        #feedback { margin-top: 15px; height: 1.2em; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2 id="question">Loading names...</h2>
+        <div id="options" class="options-grid"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        let gameData = [];
+        let currentIdx = 0;
+
+        // FETCHING THE DATA
+        // Because the file is in the same folder, we just use the filename!
+        async function loadGame() {
+            try {
+                const response = await fetch('database.json');
+                gameData = await response.json();
+                showQuestion();
+            } catch (err) {
+                document.getElementById('question').innerText = "Error: database.json not found!";
+            }
+        }
+
+        function showQuestion() {
+            if (currentIdx >= gameData.length) {
+                document.getElementById('question').innerText = "Game Over! You know everyone.";
+                document.getElementById('options').innerHTML = "";
+                return;
+            }
+
+            const person = gameData[currentIdx];
+            document.getElementById('question').innerText = `What is ${person.name}'s favorite color?`;
+            
+            const colors = ["Blue", "Red", "Green", "Purple", "Orange", "Yellow"];
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = "";
+
+            colors.forEach(color => {
+                const btn = document.createElement('button');
+                btn.innerText = color;
+                btn.onclick = () => checkAnswer(color, person.color);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(guess, actual) {
+            const feed = document.getElementById('feedback');
+            if (guess === actual) {
+                feed.innerText = "Correct! ✨";
+                feed.style.color = "#00FF00";
+                currentIdx++;
+                setTimeout(showQuestion, 1000);
+            } else {
+                feed.innerText = "Try again!";
+                feed.style.color = "#FF4444";
+            }
+        }
+
+        loadGame();
+    </script>
+</body>
+</html>
